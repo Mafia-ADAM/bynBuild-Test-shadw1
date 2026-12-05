@@ -684,131 +684,143 @@ class _GameScreenState extends State<GameScreen>
         }
       },
       child: Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: GameWorldPainter(
-                  level: widget.level,
-                  cameraX: _cameraX,
-                  time: _elapsed,
-                  playerX: _px,
-                  playerY: _py,
-                  playerW: _pw,
-                  playerH: _ph,
-                  playerFacingRight: _facingRight,
-                  playerHurtTimer: _hurtTimer,
-                  playerAttackTimer: _attackAnimTimer,
-                  playerMoving: _moveLeft || _moveRight,
-                  platforms: _platforms,
-                  enemies: _enemies,
-                  projectiles: _projectiles,
-                  collectibles: _collectibles,
-                  particles: _particles,
-                  discoveredSecrets: _discoveredSecrets,
+        body: SizedBox.expand(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: GameWorldPainter(
+                    level: widget.level,
+                    cameraX: _cameraX,
+                    time: _elapsed,
+                    playerX: _px,
+                    playerY: _py,
+                    playerW: _pw,
+                    playerH: _ph,
+                    playerFacingRight: _facingRight,
+                    playerHurtTimer: _hurtTimer,
+                    playerAttackTimer: _attackAnimTimer,
+                    playerMoving: _moveLeft || _moveRight,
+                    platforms: _platforms,
+                    enemies: _enemies,
+                    projectiles: _projectiles,
+                    collectibles: _collectibles,
+                    particles: _particles,
+                    discoveredSecrets: _discoveredSecrets,
+                  ),
+                  child: const SizedBox.expand(),
                 ),
               ),
-            ),
-            // Top HUD
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                child: Row(
-                  children: [
-                    _buildHpBar(),
-                    const SizedBox(width: 10),
-                    _hudBadge(
-                      Icons.monetization_on_rounded,
-                      const Color(0xFFFFD166),
-                      '$_levelGold',
-                    ),
-                    const SizedBox(width: 8),
-                    _hudBadge(
-                      Icons.auto_awesome,
-                      const Color(0xFF4CC9F0),
-                      '${_discoveredSecrets.length}/${widget.level.secrets.length}',
-                    ),
-                    const Spacer(),
-                    IconButton.filledTonal(
-                      onPressed: _togglePause,
-                      icon: const Icon(Icons.pause_rounded),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // Secret / Event Banner
-            if (_bannerMessage != null)
+              // Top HUD
               Positioned(
-                top: 56,
+                top: 0,
                 left: 0,
                 right: 0,
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E1338).withOpacity(0.92),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF4CC9F0)),
-                    ),
-                    child: Text(
-                      _bannerMessage!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Row(
+                      children: [
+                        _buildHpBar(),
+                        const SizedBox(width: 10),
+                        _hudBadge(
+                          Icons.monetization_on_rounded,
+                          const Color(0xFFFFD166),
+                          '$_levelGold',
+                        ),
+                        const SizedBox(width: 8),
+                        _hudBadge(
+                          Icons.auto_awesome,
+                          const Color(0xFF4CC9F0),
+                          '${_discoveredSecrets.length}/${widget.level.secrets.length}',
+                        ),
+                        const Spacer(),
+                        IconButton.filledTonal(
+                          onPressed: _togglePause,
+                          icon: const Icon(Icons.pause_rounded),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            // Touch Controls (always physical LTR: movement left, actions right)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 14,
-              child: SafeArea(
-                child: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          _HoldControlButton(
-                            icon: Icons.arrow_back_ios_new_rounded,
-                            onChange: (pressed) => _moveLeft = pressed,
-                          ),
-                          const SizedBox(width: 14),
-                          _HoldControlButton(
-                            icon: Icons.arrow_forward_ios_rounded,
-                            onChange: (pressed) => _moveRight = pressed,
-                          ),
-                        ],
+              // Secret / Event Banner
+              if (_bannerMessage != null)
+                Positioned(
+                  top: 64,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
                       ),
-                      Row(
-                        children: [
-                          _TapActionButton(
-                            icon: Icons.auto_fix_high_rounded,
-                            color: const Color(0xFF4CC9F0),
-                            onTap: _attack,
-                          ),
-                          const SizedBox(width: 14),
-                          _TapActionButton(
-                            icon: Icons.arrow_upward_rounded,
-                            color: const Color(0xFF9D4EDD),
-                            onTap: _jump,
-                          ),
-                        ],
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E1338).withOpacity(0.92),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4CC9F0)),
                       ),
-                    ],
+                      child: Text(
+                        _bannerMessage!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              // Touch Controls (always physical LTR: movement left, actions right)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 14,
+                child: SafeArea(
+                  top: false,
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            _HoldControlButton(
+                              icon: Icons.arrow_back_ios_new_rounded,
+                              onChange: (pressed) => _moveLeft = pressed,
+                            ),
+                            const SizedBox(width: 14),
+                            _HoldControlButton(
+                              icon: Icons.arrow_forward_ios_rounded,
+                              onChange: (pressed) => _moveRight = pressed,
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            _TapActionButton(
+                              icon: Icons.auto_fix_high_rounded,
+                              color: const Color(0xFF4CC9F0),
+                              onTap: _attack,
+                            ),
+                            const SizedBox(width: 14),
+                            _TapActionButton(
+                              icon: Icons.arrow_upward_rounded,
+                              color: const Color(0xFF9D4EDD),
+                              onTap: _jump,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -834,7 +846,8 @@ class _GameScreenState extends State<GameScreen>
               const SizedBox(width: 4),
               Text(
                 '$_hp / $_maxHp',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
               ),
             ],
           ),
